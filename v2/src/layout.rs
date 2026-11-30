@@ -105,6 +105,8 @@ mod tests {
 
     #[test]
     fn size_classes_cover_session_resolutions() {
+        assert_eq!(Metrics::new(192, 128).class, SizeClass::Compact);
+        assert_eq!(Metrics::new(360, 240).class, SizeClass::Compact);
         assert_eq!(Metrics::new(390, 844).class, SizeClass::Compact);
         assert_eq!(Metrics::new(640, 480).class, SizeClass::Medium);
         assert_eq!(Metrics::new(800, 600).class, SizeClass::Medium);

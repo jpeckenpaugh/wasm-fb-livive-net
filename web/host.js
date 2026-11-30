@@ -4,6 +4,7 @@
 
 import { FastApiSqliteBroker, updateRoomLink, initNetworkCopyHandler } from './broker.js';
 import { syncPlayerAvatarsToGuest } from './services/avatar.js';
+import { generateMultiResMatrix } from './services/multi-res-matrix.js';
 import {
   configureFullscreenDeps,
   enterFullscreen,
@@ -62,14 +63,14 @@ const DEFAULT_MOUNTS = defaultMountsData;
 
 /* Fallback build registry if `registry.json` hasn't loaded yet */
 const DEFAULT_REGISTRY = {
-  defaultBuild: 'build-03',
+  defaultBuild: 'build-04',
   repository: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net',
   builds: [
     {
-      id: 'build-03',
-      label: 'Build #3 · v3.2 (Chess + Checkers + 2P Broker)',
-      shortLabel: 'build-03 · v3.2',
-      version: 'v3.2',
+      id: 'build-04',
+      label: 'Build #4 · v0.3.3 (Chess + Checkers + 2P/LAN Broker)',
+      shortLabel: 'build-04 · v0.3.3',
+      version: 'v0.3.3',
       wasmUrl: './build/appliance.wasm',
       gitCommit: 'HEAD',
       githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commits/main',
@@ -79,33 +80,49 @@ const DEFAULT_REGISTRY = {
       supportsMultiplayer: true,
       supportsCheckers: true,
       supportsChess: true,
-      notes: 'Adds Classic Chess + English Draughts (Checkers) + Minimax AI + 2P Broker + chs-livive-net & chk-livive-net mounts',
+      notes: 'Current HEAD guest appliance with Classic Chess, English Draughts (Checkers), 2P Minesweeper, Minimax AI, Wasm MP mailbox ABI (Local & LAN Relay), and v0.3.3 SemVer alignment',
+    },
+    {
+      id: 'build-03',
+      label: 'Build #3 · v0.3.2+a (1634f51 · Chess + Checkers + 2P Broker)',
+      shortLabel: 'build-03 · v0.3.2+a',
+      version: 'v0.3.2+a',
+      wasmUrl: './builds/appliance-v0.3.2a-1634f51.wasm',
+      gitCommit: '1634f51',
+      githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commit/1634f51',
+      minesBuild: 'Mines Build #2 (2P Turn-Based + Scoring)',
+      checkersBuild: 'Checkers Build #1 (English Draughts + Minimax AI + 2P Broker)',
+      chessBuild: 'Chess Build #1 (Classic Chess + Minimax AI + 2P Broker)',
+      supportsMultiplayer: true,
+      supportsCheckers: true,
+      supportsChess: true,
+      notes: 'Version-string backport rebuild of 1634f51 (v0.3.2+a): Classic Chess, English Draughts (Checkers), Minimax AI, 2P Broker, and chs-livive-net & chk-livive-net mounts',
     },
     {
       id: 'build-02',
-      label: 'Build #2 · v3.0 (aea4b4b · 2P Mines + Registry)',
-      shortLabel: 'build-02 · aea4b4b',
-      version: 'v3.0',
-      wasmUrl: './builds/appliance-v3.0-aea4b4b.wasm',
+      label: 'Build #2 · v0.3.0+a (aea4b4b · 2P Mines + Registry)',
+      shortLabel: 'build-02 · v0.3.0+a',
+      version: 'v0.3.0+a',
+      wasmUrl: './builds/appliance-v0.3.0a-aea4b4b.wasm',
       gitCommit: 'aea4b4b',
       githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commit/aea4b4b',
       minesBuild: 'Mines Build #2 (2P Turn-Based + Scoring)',
       supportsMultiplayer: true,
       supportsCheckers: false,
-      notes: 'Frozen v3.0 baseline with 2-player turn-based Minesweeper wrapper, Wasm MP mailbox ABI, and v3 registry',
+      notes: 'Version-string backport rebuild of aea4b4b (v0.3.0+a): 2-player turn-based Minesweeper wrapper, Wasm MP mailbox ABI, and build registry',
     },
     {
       id: 'build-01',
-      label: 'Build #1 · v2.0 (7ac8a67 · 1P Baseline)',
-      shortLabel: 'build-01 · 7ac8a67',
-      version: 'v2.0',
+      label: 'Build #1 · v0.2.0 (7ac8a67 · 1P Baseline)',
+      shortLabel: 'build-01 · v0.2.0',
+      version: 'v0.2.0',
       wasmUrl: './builds/appliance-v2-7ac8a67.wasm',
       gitCommit: '7ac8a67',
       githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commit/7ac8a67',
       minesBuild: 'Mines Build #1 (1P Bitboard)',
       supportsMultiplayer: false,
       supportsCheckers: false,
-      notes: 'Frozen v2 baseline with single-player Minesweeper, right-pane Files activation, and simplified menus',
+      notes: 'Frozen v0.2.0 baseline with single-player Minesweeper, right-pane Files activation, and simplified menus',
     },
   ],
 };
@@ -1175,6 +1192,7 @@ const buildPanelHtml = (vm) => {
       <span class="seat-pill" data-stat="seat-pill">Solo · ${vm.width}×${vm.height}</span>
       <button class="vm-action-btn icon-only" data-action="fullscreen" type="button" title="Full Screen (Zen overlay)">⤢</button>
       <button class="vm-action-btn icon-only" data-action="snap" type="button" title="Capture Framebuffer Snapshot">📷</button>
+      <button class="vm-action-btn icon-only" data-action="multi-res" type="button" title="Generate Multi-Resolution Snapshot Matrix (7 viewports)" style="color:#c4b5fd;">⚡</button>
       <button class="vm-action-btn btn-danger icon-only" data-action="destroy" type="button" title="Terminate / Power Off VM">✕</button>
     </div>
   </header>
@@ -1676,6 +1694,14 @@ async function createGuest(opts = {}) {
     });
   }
 
+  const chassisMultiResBtn = vm.panel.querySelector('[data-action="multi-res"]');
+  if (chassisMultiResBtn) {
+    chassisMultiResBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerMultiResMatrixModal(vm);
+    });
+  }
+
   const chassisDestroyBtn = vm.panel.querySelector('[data-action="destroy"]');
   if (chassisDestroyBtn) {
     chassisDestroyBtn.addEventListener('click', (e) => {
@@ -2064,6 +2090,8 @@ emptyState.textContent = 'no guests attached — press “+ new guest”';
 panelsEl.append(emptyState);
 
 newVmButton.addEventListener('click', () => {
+  hideLaunchpad(panelsEl);
+  collapseSideDrawers();
   createGuest().catch((error) => console.error(error));
 });
 
@@ -2108,6 +2136,136 @@ if (brokerResetBtn) {
 if (brokerHideBtn) {
   brokerHideBtn.addEventListener('click', () => {
     brokerDrawer.hidden = true;
+  });
+}
+
+const matrixModal = document.getElementById('matrix-modal');
+const matrixModalImg = document.getElementById('matrix-modal-img');
+const matrixModalTitle = document.getElementById('matrix-modal-title');
+const matrixModalStatus = document.getElementById('matrix-modal-status');
+const matrixModalRes = document.getElementById('matrix-modal-res');
+const matrixModalDlBtn = document.getElementById('matrix-dl-btn');
+const matrixSaveDrawerBtn = document.getElementById('matrix-save-drawer-btn');
+const matrixCloseBtn = document.getElementById('matrix-close-btn');
+const multiResSidebarBtn = document.getElementById('multi-res-btn');
+const drawerMultiResBtn = document.getElementById('drawer-multi-res-btn');
+let lastMatrixResult = null;
+let lastMatrixGuest = null;
+
+function closeMatrixModal() {
+  if (matrixModal) {
+    matrixModal.hidden = true;
+    matrixModal.setAttribute('aria-hidden', 'true');
+    if (matrixModalImg) matrixModalImg.classList.remove('zoomed');
+  }
+}
+
+async function triggerMultiResMatrixModal(guest) {
+  const target = guest || guests.find((c) => c.id === activeId) || guests[0];
+  if (!target) {
+    setStatus('No active guest VM available for Multi-Res Matrix', false);
+    return;
+  }
+
+  setStatus(`Generating 7-viewport multi-res matrix for ${target.name}…`, true);
+  try {
+    const result = await generateMultiResMatrix(target, {
+      loadWasmModule: (b) => loadWasmModuleForBuild(b),
+      mounts: target.mounts || DEFAULT_MOUNTS,
+      onProgress: (resItem, current, total) => {
+        setStatus(`Rendering viewport ${current}/${total} (${resItem.label} · ${resItem.width}×${resItem.height})…`, true);
+      },
+    });
+
+    lastMatrixResult = result;
+    lastMatrixGuest = target;
+
+    if (matrixModalImg) {
+      matrixModalImg.src = result.dataUrl;
+      matrixModalImg.alt = `Multi-Resolution Matrix: ${result.appName} (${result.resolutionCount} viewports)`;
+    }
+    if (matrixModalTitle) {
+      matrixModalTitle.textContent = `⚡ Multi-Resolution Viewport Matrix · ${result.appName}`;
+    }
+    if (matrixModalStatus) {
+      matrixModalStatus.textContent = `${target.name} (${target.buildInfo.shortLabel || target.buildInfo.id}) · ${result.resolutionCount} Viewports (1920×1080 down to 360×800) · Click image to toggle 1:1 zoom`;
+    }
+    if (matrixModalRes) {
+      matrixModalRes.textContent = `Master: ${result.canvas.width}×${result.canvas.height}px`;
+    }
+    if (matrixModalDlBtn) {
+      matrixModalDlBtn.href = result.dataUrl;
+      matrixModalDlBtn.download = result.filename;
+    }
+
+    if (matrixModal) {
+      matrixModal.hidden = false;
+      matrixModal.setAttribute('aria-hidden', 'false');
+      const modalBody = matrixModal.querySelector('.matrix-modal-body');
+      if (modalBody) modalBody.scrollTop = 0;
+    }
+
+    setStatus(`Multi-Res Matrix generated (${result.resolutionCount} viewports across Desktop/Mobile)`, true);
+  } catch (err) {
+    console.error('Failed to generate multi-resolution matrix:', err);
+    setStatus(`Failed to generate multi-resolution matrix: ${err.message || err}`, false);
+  }
+}
+
+if (matrixCloseBtn) {
+  matrixCloseBtn.addEventListener('click', closeMatrixModal);
+}
+if (matrixModal) {
+  matrixModal.addEventListener('click', (e) => {
+    if (e.target === matrixModal) closeMatrixModal();
+  });
+}
+if (matrixModalImg) {
+  matrixModalImg.addEventListener('click', () => {
+    matrixModalImg.classList.toggle('zoomed');
+  });
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && matrixModal && !matrixModal.hidden) {
+    closeMatrixModal();
+  }
+});
+
+if (matrixSaveDrawerBtn) {
+  matrixSaveDrawerBtn.addEventListener('click', () => {
+    if (!lastMatrixResult || !lastMatrixGuest) return;
+    const snapSeq = snapshots.length + 1;
+    const snap = {
+      vm: `${lastMatrixGuest.name} [Matrix]`,
+      guestId: lastMatrixGuest.id,
+      buildId: lastMatrixGuest.buildInfo.id,
+      gitCommit: lastMatrixGuest.buildInfo.gitCommit,
+      seq: snapSeq,
+      view: `Matrix 7-Viewport (${lastMatrixResult.appName})`,
+      width: lastMatrixResult.canvas.width,
+      height: lastMatrixResult.canvas.height,
+      hash: 0,
+      hashHex: '0xMATRIX07',
+      timestamp: new Date().toISOString(),
+      dataUrl: lastMatrixResult.dataUrl,
+      filename: lastMatrixResult.filename,
+    };
+    recordSnapshotCard(snap);
+    setStatus(`Multi-Res Matrix saved to Snapshots Drawer (#${snapSeq})`, true);
+  });
+}
+
+if (multiResSidebarBtn) {
+  multiResSidebarBtn.addEventListener('click', () => {
+    const guest = guests.find((candidate) => candidate.id === activeId);
+    triggerMultiResMatrixModal(guest);
+  });
+}
+
+if (drawerMultiResBtn) {
+  drawerMultiResBtn.addEventListener('click', () => {
+    const guest = guests.find((candidate) => candidate.id === activeId);
+    triggerMultiResMatrixModal(guest);
   });
 }
 
@@ -2405,6 +2563,17 @@ function openInspectorSection(sectionEl) {
 let sidebarPinned = true;
 let inspectorPinned = true;
 
+function collapseSideDrawers() {
+  if (sidebarEl) {
+    sidebarEl.classList.add('collapsed');
+    if (toggleSidebarBtn) toggleSidebarBtn.classList.remove('active-toggle');
+  }
+  if (inspectorPane) {
+    inspectorPane.classList.add('collapsed');
+    if (toggleInspectorBtn) toggleInspectorBtn.classList.remove('active-toggle');
+  }
+}
+
 function showLaunchpad() {
   emptyState.hidden = true;
   renderLaunchpad(panelsEl);
@@ -2413,10 +2582,12 @@ function showLaunchpad() {
 configureLaunchpadDeps({
   onLaunchMission: (missionId) => {
     hideLaunchpad(panelsEl);
+    collapseSideDrawers();
     autoPilotUi.runSelectedMission(missionId).catch((err) => console.error(err));
   },
   onLaunchAppliance: (kind, opts = {}) => {
     hideLaunchpad(panelsEl);
+    collapseSideDrawers();
     if (kind === 'checkers') {
       launchCheckersInGuest().catch((err) => console.error(err));
     } else if (kind === 'chess') {
@@ -2431,7 +2602,15 @@ configureLaunchpadDeps({
 
 if (launchpadNavBtn) {
   launchpadNavBtn.addEventListener('click', () => {
-    showLaunchpad();
+    const lp = document.getElementById('launchpad-root');
+    if (lp && !lp.hidden && guests.length > 0) {
+      hideLaunchpad(panelsEl);
+      for (const g of guests) {
+        if (g.panel && !g.panel.parentNode) panelsEl.appendChild(g.panel);
+      }
+    } else {
+      showLaunchpad();
+    }
   });
 }
 

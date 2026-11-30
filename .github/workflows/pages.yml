@@ -49,7 +49,8 @@ jobs:
           printf 'wasm-fb.livive.net\n' > site/CNAME
           touch site/.nojekyll
           test -s site/build/appliance.wasm
-          test -s site/builds/appliance-v3.0-aea4b4b.wasm
+          test -s site/builds/appliance-v0.3.2a-1634f51.wasm
+          test -s site/builds/appliance-v0.3.0a-aea4b4b.wasm
           test -s site/builds/appliance-v2-7ac8a67.wasm
           test -s site/registry.json
           test -s site/v1/build/media_browser.wasm

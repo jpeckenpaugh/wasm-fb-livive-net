@@ -104,11 +104,22 @@ unsafe fn session_pixels() -> usize {
     (w * h).min(MAX_PIXELS)
 }
 
+/// Minimum pixels allocated for staging buffer to guarantee avatar sprite strips
+/// (384x128 = 49,152 px) and image assets can stage even on micro-resolutions (e.g. 192x128).
+const MIN_STAGING_PIXELS: usize = 384 * 128; // 49,152 px (196,608 bytes)
+
+#[cfg(target_arch = "wasm32")]
+#[inline]
+unsafe fn staging_pixels() -> usize {
+    session_pixels().max(MIN_STAGING_PIXELS)
+}
+
 #[cfg(target_arch = "wasm32")]
 #[inline]
 unsafe fn ensure_wasm_memory(px_count: usize) {
     let base = (&raw const __heap_base as usize + 15) & !15;
-    let needed_bytes = base + px_count * 4 * 2 + MAX_TEXT_BYTES + MAX_CONTEXT_BYTES + 65536;
+    let st_px = px_count.max(MIN_STAGING_PIXELS);
+    let needed_bytes = base + (px_count + st_px) * 4 + MAX_TEXT_BYTES + MAX_CONTEXT_BYTES + 65536;
     let needed_pages = (needed_bytes + 65535) / 65536;
     let cur = core::arch::wasm32::memory_size(0);
     if cur < needed_pages {
@@ -134,7 +145,7 @@ unsafe fn staging_base_ptr() -> *mut u32 {
 #[cfg(target_arch = "wasm32")]
 #[inline]
 unsafe fn text_staging_base_ptr() -> *mut u8 {
-    let n = session_pixels();
+    let n = staging_pixels();
     staging_base_ptr().add(n) as *mut u8
 }
 
@@ -184,8 +195,9 @@ fn with_state<R>(f: impl FnOnce(&mut WmState, &mut Framebuffer, &[u32], &[u8], &
         let st_ptr = staging_base_ptr();
         let txt_ptr = text_staging_base_ptr();
         let ctx_ptr = context_staging_base_ptr();
+        let st_len = n_px.max(MIN_STAGING_PIXELS);
         let px = core::slice::from_raw_parts_mut(px_ptr, n_px);
-        let st = core::slice::from_raw_parts(st_ptr, n_px);
+        let st = core::slice::from_raw_parts(st_ptr, st_len);
         let txt = core::slice::from_raw_parts(txt_ptr, MAX_TEXT_BYTES);
         let ctx = core::slice::from_raw_parts(ctx_ptr, MAX_CONTEXT_BYTES);
         let mut fb = Framebuffer::new(px, w, h);
@@ -2022,5 +2034,24 @@ mod tests {
         assert_eq!(g_chk_1080.cell, 116);
         let g_mines_1080 = mines::mines_geom(1920, 1080 - wm::TITLE_H);
         assert_eq!(g_mines_1080.cell, 112);
+
+        // 6. Test micro-resolutions (360x240 and 192x128)
+        assert_eq!(app_init(360, 240), 1);
+        app_render();
+        assert_eq!(app_key_mods(16, 2), CLICK_CHANGED); // Open Chess
+        app_render();
+        assert_eq!(app_key_mods(15, 2), CLICK_CHANGED); // Open Checkers
+        app_render();
+        assert_eq!(app_key_mods(14, 2), CLICK_CHANGED); // Open Mines
+        app_render();
+
+        assert_eq!(app_init(192, 128), 1);
+        app_render();
+        assert_eq!(app_key_mods(16, 2), CLICK_CHANGED); // Open Chess
+        app_render();
+        assert_eq!(app_key_mods(15, 2), CLICK_CHANGED); // Open Checkers
+        app_render();
+        assert_eq!(app_key_mods(14, 2), CLICK_CHANGED); // Open Mines
+        app_render();
     }
 }

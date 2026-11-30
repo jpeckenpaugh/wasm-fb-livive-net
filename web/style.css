@@ -289,6 +289,9 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
       max-width: 100%;
       max-height: 100%;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -505,6 +508,8 @@
       max-height: 100%;
       width: auto;
       height: auto;
+      min-width: 0;
+      min-height: 0;
       object-fit: contain;
       image-rendering: pixelated;
       touch-action: none;
@@ -910,3 +915,97 @@
       animation: pulse 2.4s ease-in-out infinite;
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+    /* ------------------------------------------------ multi-resolution matrix modal --- */
+    .matrix-modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 100000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .matrix-modal-backdrop[hidden] {
+      display: none !important;
+    }
+    .matrix-modal-card {
+      width: 95vw;
+      max-width: 1400px;
+      height: 90vh;
+      background: #141417;
+      border: 1px solid var(--line-2);
+      border-radius: 8px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .matrix-modal-header {
+      flex: none;
+      height: 48px;
+      padding: 0 16px;
+      background: #18181b;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .matrix-modal-title {
+      font: bold 13px var(--mono);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .matrix-modal-title .badge {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .matrix-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .matrix-modal-body {
+      flex: 1;
+      overflow: auto;
+      background: #09090b;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+    .matrix-modal-img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #27272a;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+      cursor: zoom-in;
+    }
+    .matrix-modal-img.zoomed {
+      max-width: none;
+      cursor: zoom-out;
+    }
+    .matrix-modal-footer {
+      flex: none;
+      height: 38px;
+      padding: 0 16px;
+      background: #18181b;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 11px var(--mono);
+      color: var(--dim);
+    }
+

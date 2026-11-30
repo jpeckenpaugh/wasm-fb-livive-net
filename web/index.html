@@ -44,9 +44,10 @@
         <div class="sidebar-title"><span>+ Deploy Guest VM</span></div>
         <div class="sidebar-row">
           <select class="res-select" id="vm-build" aria-label="Appliance build version for new guest" title="Select immutable appliance build from registry.json">
-            <option value="build-03" selected>Build #3 · v3.1 (Checkers + AI + 2P)</option>
-            <option value="build-02">Build #2 · v3.0 (2P Mines + Registry)</option>
-            <option value="build-01">Build #1 · v2.0 (1P Baseline)</option>
+            <option value="build-04" selected>Build #4 · v0.3.3 (Chess + Checkers + 2P/LAN)</option>
+            <option value="build-03">Build #3 · v0.3.2+a (Chess + Checkers + 2P)</option>
+            <option value="build-02">Build #2 · v0.3.0+a (2P Mines + Registry)</option>
+            <option value="build-01">Build #1 · v0.2.0 (1P Baseline)</option>
           </select>
           <select class="res-select" id="vm-res" aria-label="New guest framebuffer resolution" title="Framebuffer resolution for + new guest">
             <optgroup label="Desktop / HD (Landscape)">
@@ -106,6 +107,7 @@
           <button class="btn-bar" id="split-btn" type="button" title="Toggle split view">⧉ Split View</button>
           <button class="btn-bar" id="fullscreen-btn" type="button" title="Open active guest in Zen Fullscreen">⤢ Fullscreen</button>
           <button class="btn-bar" id="snap-btn" type="button" title="Capture framebuffer snapshot">📷 Snapshot</button>
+          <button class="btn-bar" id="multi-res-btn" type="button" title="Generate Multi-Resolution Snapshot Matrix across 7 viewports" style="color: #a78bfa; border-color: #8b5cf666;">📷 Multi-Res Board</button>
           <label class="diag"><input id="pattern" type="checkbox"> Test Pattern Diag</label>
         </div>
       </section>
@@ -360,7 +362,10 @@
         <section class="drawer" id="snapshots-drawer" hidden>
           <div class="drawer-head">
             <span>Captured Snapshots (<b id="snap-count">0</b>)</span>
-            <button class="btn-bar" id="clear-snaps" type="button">clear</button>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button class="btn-bar" id="drawer-multi-res-btn" type="button" title="Capture Multi-Res Matrix for active guest" style="color: #a78bfa; border-color: #8b5cf666;">📷 Multi-Res</button>
+              <button class="btn-bar" id="clear-snaps" type="button">clear</button>
+            </div>
           </div>
           <div class="snap-list" id="snap-list"></div>
         </section>
@@ -383,6 +388,30 @@
       <button class="hud-exit-btn" id="fs-exit-btn" type="button" title="Exit Fullscreen (Esc)">✕ Exit</button>
     </div>
     <div id="fullscreen-canvas-container"></div>
+  </div>
+
+  <!-- Multi-Resolution Matrix Preview Modal -->
+  <div class="matrix-modal-backdrop" id="matrix-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="matrix-modal-title">
+    <div class="matrix-modal-card">
+      <header class="matrix-modal-header">
+        <div class="matrix-modal-title">
+          <span id="matrix-modal-title">⚡ Multi-Resolution Viewport Matrix</span>
+          <span class="badge" id="matrix-modal-badge">9 Viewports</span>
+        </div>
+        <div class="matrix-modal-actions">
+          <button class="btn-bar" id="matrix-save-drawer-btn" type="button" title="Save snapshot card into Hypervisor Snapshots Drawer">📁 Save to Drawer</button>
+          <a class="btn-bar primary" id="matrix-dl-btn" href="#" download="multi-res-matrix.png" style="text-decoration:none; display:inline-flex; align-items:center;">↓ Download PNG Master Board</a>
+          <button class="btn-bar" id="matrix-close-btn" type="button" title="Close Preview (Esc)">✕</button>
+        </div>
+      </header>
+      <div class="matrix-modal-body" id="matrix-modal-body">
+        <img class="matrix-modal-img" id="matrix-modal-img" src="" alt="Multi-Resolution Viewport Matrix">
+      </div>
+      <footer class="matrix-modal-footer">
+        <span id="matrix-modal-status">1920×1080 down to 360×800 · Click image to toggle pan / 1:1 zoom</span>
+        <span id="matrix-modal-res">Master: 2048px width</span>
+      </footer>
+    </div>
   </div>
 
   <script type="module" src="./host.js"></script>

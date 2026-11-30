@@ -1,6 +1,6 @@
 [package]
 name = "appliance_v2"
-version = "0.2.0"
+version = "0.3.3"
 edition = "2021"
 description = "Minimalist Wasm Framebuffer Window Manager & About Attestation Appliance"
 license = "MIT"

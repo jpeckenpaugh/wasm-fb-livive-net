@@ -1,12 +1,12 @@
 {
-  "defaultBuild": "build-03",
+  "defaultBuild": "build-04",
   "repository": "https://github.com/jpeckenpaugh/wasm-fb-livive-net",
   "builds": [
     {
-      "id": "build-03",
-      "label": "Build #3 · v3.2 (Chess + Checkers + 2P Broker)",
-      "shortLabel": "build-03 · v3.2",
-      "version": "v3.2",
+      "id": "build-04",
+      "label": "Build #4 · v0.3.3 (Chess + Checkers + 2P/LAN Broker)",
+      "shortLabel": "build-04 · v0.3.3",
+      "version": "v0.3.3",
       "wasmUrl": "./build/appliance.wasm",
       "gitCommit": "HEAD",
       "githubUrl": "https://github.com/jpeckenpaugh/wasm-fb-livive-net/commits/main",
@@ -16,33 +16,49 @@
       "supportsMultiplayer": true,
       "supportsCheckers": true,
       "supportsChess": true,
-      "notes": "Adds Classic Chess + English Draughts (Checkers) + Minimax AI + 2P Broker + chs-livive-net & chk-livive-net mounts"
+      "notes": "Current HEAD guest appliance with Classic Chess, English Draughts (Checkers), 2P Minesweeper, Minimax AI, Wasm MP mailbox ABI (Local & LAN Relay), and v0.3.3 SemVer alignment"
+    },
+    {
+      "id": "build-03",
+      "label": "Build #3 · v0.3.2+a (1634f51 · Chess + Checkers + 2P Broker)",
+      "shortLabel": "build-03 · v0.3.2+a",
+      "version": "v0.3.2+a",
+      "wasmUrl": "./builds/appliance-v0.3.2a-1634f51.wasm",
+      "gitCommit": "1634f51",
+      "githubUrl": "https://github.com/jpeckenpaugh/wasm-fb-livive-net/commit/1634f51",
+      "minesBuild": "Mines Build #2 (2P Turn-Based + Scoring)",
+      "checkersBuild": "Checkers Build #1 (English Draughts + Minimax AI + 2P Broker)",
+      "chessBuild": "Chess Build #1 (Classic Chess + Minimax AI + 2P Broker)",
+      "supportsMultiplayer": true,
+      "supportsCheckers": true,
+      "supportsChess": true,
+      "notes": "Version-string backport rebuild of 1634f51 (v0.3.2+a): Classic Chess, English Draughts (Checkers), Minimax AI, 2P Broker, and chs-livive-net & chk-livive-net mounts"
     },
     {
       "id": "build-02",
-      "label": "Build #2 · v3.0 (aea4b4b · 2P Mines + Registry)",
-      "shortLabel": "build-02 · aea4b4b",
-      "version": "v3.0",
-      "wasmUrl": "./builds/appliance-v3.0-aea4b4b.wasm",
+      "label": "Build #2 · v0.3.0+a (aea4b4b · 2P Mines + Registry)",
+      "shortLabel": "build-02 · v0.3.0+a",
+      "version": "v0.3.0+a",
+      "wasmUrl": "./builds/appliance-v0.3.0a-aea4b4b.wasm",
       "gitCommit": "aea4b4b",
       "githubUrl": "https://github.com/jpeckenpaugh/wasm-fb-livive-net/commit/aea4b4b",
       "minesBuild": "Mines Build #2 (2P Turn-Based + Scoring)",
       "supportsMultiplayer": true,
       "supportsCheckers": false,
-      "notes": "Frozen v3.0 baseline with 2-player turn-based Minesweeper wrapper, Wasm MP mailbox ABI, and v3 registry"
+      "notes": "Version-string backport rebuild of aea4b4b (v0.3.0+a): 2-player turn-based Minesweeper wrapper, Wasm MP mailbox ABI, and build registry"
     },
     {
       "id": "build-01",
-      "label": "Build #1 · v2.0 (7ac8a67 · 1P Baseline)",
-      "shortLabel": "build-01 · 7ac8a67",
-      "version": "v2.0",
+      "label": "Build #1 · v0.2.0 (7ac8a67 · 1P Baseline)",
+      "shortLabel": "build-01 · v0.2.0",
+      "version": "v0.2.0",
       "wasmUrl": "./builds/appliance-v2-7ac8a67.wasm",
       "gitCommit": "7ac8a67",
       "githubUrl": "https://github.com/jpeckenpaugh/wasm-fb-livive-net/commit/7ac8a67",
       "minesBuild": "Mines Build #1 (1P Bitboard)",
       "supportsMultiplayer": false,
       "supportsCheckers": false,
-      "notes": "Frozen v2 baseline with single-player Minesweeper, right-pane Files activation, and simplified menus"
+      "notes": "Frozen v0.2.0 baseline with single-player Minesweeper, right-pane Files activation, and simplified menus"
     }
   ]
 }

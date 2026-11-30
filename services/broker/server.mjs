@@ -114,8 +114,10 @@ function parseJsonBody(req) {
 
 function serveStatic(req, res, pathname) {
   let relative = pathname;
-  if (relative === '/' || relative === '') {
+  if (relative === '' || relative === '/') {
     relative = '/index.html';
+  } else if (relative.endsWith('/')) {
+    relative += 'index.html';
   }
 
   // Normalize and resolve path inside WEB_ROOT
