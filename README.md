@@ -7,6 +7,8 @@ A pure software-rendered WebAssembly framebuffer appliance (C11/Emscripten v1 an
 - **Live App:** [wasm-fb.livive.net](https://wasm-fb.livive.net/)
 - **Project Showcase:** [livive.net/#project=wasm-fb-livive-net](https://www.livive.net/#project=wasm-fb-livive-net)
 
+[![wasm-fb live demo](docs/assets/demos/latest/demo.gif)](https://wasm-fb.livive.net/)
+
 ## Quick Start
 
 ```sh
