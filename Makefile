@@ -79,9 +79,9 @@ test-v2:
 
 # ABOUT.md is embedded as a C string so the Preview app renders the same file
 # GitHub shows.
-$(GEN)/about_gen.c: ABOUT.md tools/embed_about.py
+$(GEN)/about_gen.c: docs/ABOUT.md tools/embed_about.py
 	@mkdir -p $(GEN)
-	python3 tools/embed_about.py --in ABOUT.md --out $(GEN)
+	python3 tools/embed_about.py --in docs/ABOUT.md --out $(GEN)
 
 $(GEN)/about_gen.h: $(GEN)/about_gen.c
 
@@ -120,7 +120,7 @@ $(WASM_OUT): $(WASM_OBJS)
 	@cp $(BUILD)/media_browser.mjs $(BUILD)/media_browser.wasm web/v1/build/
 	@ls -l $(BUILD)/media_browser.wasm | awk '{printf "wasm: %d bytes\n", $$5}'
 
-$(OBJ)/native/%.o: %.c $(GEN)/assets_gen.h
+$(OBJ)/native/%.o: %.c $(GEN)/assets_gen.h $(GEN)/about_gen.h $(GEN)/demo_gen.h
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP $(INCLUDES) -Itests -c $< -o $@
 

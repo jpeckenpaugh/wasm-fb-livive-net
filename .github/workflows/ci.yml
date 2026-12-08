@@ -24,6 +24,9 @@ jobs:
           cache-from: type=gha,scope=wasm
           cache-to: type=gha,mode=max,scope=wasm
 
+      - name: Run native tests
+        run: make test
+
       - name: Check artifacts
         run: |
           set -eu

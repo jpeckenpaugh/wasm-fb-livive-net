@@ -1,0 +1,19 @@
+# Default run, server, and appliance settings for wasm-fb-livive-net
+
+[server]
+host = "0.0.0.0"
+port = 8080
+web_root = "web"
+
+[appliance]
+width = 1280
+height = 720
+fps = 60
+initial_memory_mb = 64
+title = "wasm-fb-livive-net"
+
+[paths]
+assets_dir = "assets"
+demo_dir = "demo"
+docs_dir = "docs"
+build_dir = "build"
