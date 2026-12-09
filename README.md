@@ -1,43 +1,107 @@
-[![livive.net](docs/assets/livive-banner.png)](https://www.livive.net/)
+<p align="center">
+  <a href="https://www.livive.net/">
+    <img src="docs/assets/livive-banner.png" alt="Livive — interactive portfolio of games, AI/ML, vision, language, and dev tools" width="100%">
+  </a>
+</p>
 
 # wasm-fb-livive-net
 
-A pure software-rendered WebAssembly framebuffer appliance (C11/Emscripten v1 and Rust `wasm32-unknown-unknown` v2) with a minimal HTML5 canvas shell, built-in desktop utilities, and native pixel-level tests.
+A 100% client-side WebAssembly hypervisor for a deterministic bare-metal
+framebuffer appliance — a `#![no_std]` Rust guest that draws every pixel into
+linear memory, plus the browser shell that boots, drives, and records it.
 
-- **Live App:** [wasm-fb.livive.net](https://wasm-fb.livive.net/)
-- **Project Showcase:** [livive.net/#project=wasm-fb-livive-net](https://www.livive.net/#project=wasm-fb-livive-net)
+[![CI](https://github.com/jpeckenpaugh/wasm-fb-livive-net/actions/workflows/ci.yml/badge.svg)](https://github.com/jpeckenpaugh/wasm-fb-livive-net/actions/workflows/ci.yml)
+[![Pages](https://github.com/jpeckenpaugh/wasm-fb-livive-net/actions/workflows/pages.yml/badge.svg)](https://wasm-fb.livive.net/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
 
-[![wasm-fb live demo](docs/assets/demos/latest/demo.gif)](https://wasm-fb.livive.net/)
+**▶ [Boot the console in your browser](https://wasm-fb.livive.net/)** — load a
+build, open the Launchpad, watch AutoPilot fly a trajectory, and inspect the
+multi-resolution snapshot matrix.
 
-## Quick Start
+<p align="center">
+  <a href="https://wasm-fb.livive.net/">
+    <img src="docs/assets/demos/latest/demo.gif" alt="wasm-fb console demo: guest framebuffer, Launchpad, window manager, built-in apps, and AutoPilot trajectories" width="100%">
+  </a>
+</p>
+<p align="center"><sub>Console demo · <a href="https://wasm-fb.livive.net/">Boot live</a> · <a href="https://www.livive.net/p/wasm-fb-livive-net/">Livive project page</a></sub></p>
+
+## What it is
+
+- **Pure software rendering.** The guest owns an `RGBA8888` framebuffer in
+  linear memory; the host only forwards input and blits raw frames to Canvas.
+  No WebGL, no DOM, no OS calls inside the appliance.
+- **A real hypervisor shell.** `web/host.js` provides the Launchpad, build
+  registry, `v0.x` SemVer routing (`/`, `/v1/`, `/v2/`), AutoPilot trajectory
+  runner, and an in-browser SQLite match broker (`Mode: Local`).
+- **Two guest generations.** A C11/Emscripten media-kiosk (`/v1/`, Clock, Calc,
+  Calendar, Files, Preview) and a ~157 KiB `#![no_std]` Rust window manager
+  (`/v2/`) with ten themes, smooth 2x–8x font upscaling, and system attestation.
+- **Games and AI in the guest.** Chess, checkers, 2P Minesweeper with mailbox
+  ABI, and Minimax agents — all deterministic state machines with reproducible
+  build provenance in `web/registry.json`.
+- **Pixel-level tests.** Native C test binaries (`make test`) gate the Wasm v1
+  artifacts, with Rust tests covering the v2 appliance; CI builds and smoke-tests
+  the served site before Pages deploys.
+
+## Quick start
 
 ```sh
-# Build and run native pixel/unit tests
+# Native pixel + unit tests (no emsdk required)
 make test
 
-# Build WASM (v1 + v2)
+# Build both Wasm guests (v1 C11 via emcc, v2 Rust via wasm32-unknown-unknown)
 make all
 
-# Containerized build & serve
-docker compose up --build
+# Canonical containerized build and serve -> http://localhost:8080/
+make serve
 ```
 
-Default run, server, and appliance settings live in [`config/default.toml`](config/default.toml).
+For fast local iteration on the static console and LAN relay:
 
-## Subsystem Map
+```sh
+make serve-relay   # http://localhost:8080/ serves /, /v1/, and /v2/
+```
 
-| Area | Documentation |
-| :--- | :--- |
-| Overview & Architecture | [`docs/ABOUT.md`](docs/ABOUT.md), [`docs/concept.md`](docs/concept.md) |
-| v2 Rust Appliance & Input | [`docs/v2-appliance.md`](docs/v2-appliance.md), [`docs/v2-input.md`](docs/v2-input.md), [`docs/v2-smooth.md`](docs/v2-smooth.md), [`docs/v2-themes.md`](docs/v2-themes.md) |
-| Built-in Apps | [`docs/clock.md`](docs/clock.md), [`docs/calc.md`](docs/calc.md), [`docs/code.md`](docs/code.md), [`docs/markdown.md`](docs/markdown.md) |
-| Fonts & Glyphs | [`docs/fonts.md`](docs/fonts.md), [`docs/glyphs.md`](docs/glyphs.md) |
-| Context, TTS & Capture | [`docs/context-and-tts.md`](docs/context-and-tts.md), [`docs/web-capture.md`](docs/web-capture.md) |
-| Planning & Roadmap | [`docs/PLAN_GITHUB_AND_CONTEXT.md`](docs/PLAN_GITHUB_AND_CONTEXT.md), [`docs/PLAN_MULTI_VM_AUTOPILOT.md`](docs/PLAN_MULTI_VM_AUTOPILOT.md), [`docs/v3-entangled-hypervisors.md`](docs/v3-entangled-hypervisors.md) |
+Default run, server, and appliance settings live in
+[`config/default.toml`](config/default.toml).
 
-## Provenance
+## Documentation
 
-The Minesweeper AI-mode integration in `gh/mines-sm` / `gh/mines-livive-net` originates from the standalone Minesweeper AI-mode repository: [`jpeckenpaugh/mines-livive-net`](https://github.com/jpeckenpaugh/mines-livive-net) (`mine-sm`).
+| Doc | Contents |
+| --- | --- |
+| [Overview & architecture](docs/ABOUT.md) | guest/host boundary, orchestration console, build provenance |
+| [Concept](docs/concept.md) | the framebuffer-in-Wasm premise and host contract |
+| [v2 appliance](docs/v2-appliance.md) | `no_std` Rust window manager, host staging, attestation |
+| [v2 input](docs/v2-input.md) | shared mouse/keyboard focus model and menu paths |
+| [v2 smooth scaling](docs/v2-smooth.md) | 2x–8x coverage-mask upscaling ladder |
+| [v2 themes](docs/v2-themes.md) | the ten runtime color themes |
+| [Clock overlay](docs/clock.md) | seven-segment LCD clock, plus [calc](docs/calc.md), [code viewer](docs/code.md), [markdown](docs/markdown.md) |
+| [Fonts](docs/fonts.md) | text renderers and coverage masks ([glyphs](docs/glyphs.md): FiveSeven, Icons32) |
+| [Context, TTS & capture](docs/context-and-tts.md) | GitHub mounts, `.context.xml`, Web Speech bridge ([web capture](docs/web-capture.md)) |
+| [Entangled hypervisors](docs/v3-entangled-hypervisors.md) | trajectory branching and multi-instance protocol manifesto |
+| [Roadmaps](docs/PLAN_MULTI_VM_AUTOPILOT.md) | AutoPilot actor matrix ([GitHub/context plan](docs/PLAN_GITHUB_AND_CONTEXT.md)) |
+
+## Project layout
+
+```
+src/        v1 C11 guest (framebuffer, LCD, apps, fonts)
+v2/         v2 #![no_std] Rust appliance, glyphs, build script
+web/        browser hypervisor shell, registry, builds, themes
+docs/       architecture notes, plans, and demo assets
+assets/     baked-in gallery images for the v1 kiosk
+demo/       sample source files embedded by the code viewer
+gh/         vendored GitHub context mounts (mines, checkers, games)
+services/   LAN SSE match broker + Playwright web-capture sidecar
+tools/      asset, font, glyph, and demo generation scripts
+tests/      native C test suites (pixels, LCD, clock, calc, code)
+docker/     build and serve images
+config/     default server and appliance settings
+rendered/   checked-in framebuffer reference renders
+```
+
+## License
+
+Licensed under the [MIT License](LICENSE).
 
 -----
 
