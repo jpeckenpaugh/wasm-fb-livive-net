@@ -24,8 +24,9 @@ jobs:
           cache-from: type=gha,scope=wasm
           cache-to: type=gha,mode=max,scope=wasm
 
-      - name: Run native tests
-        run: make test
+      # No host `make test` step: it needs the pinned Pillow/Rust toolchain
+      # that only exists inside the Docker image, and the `build` stage
+      # above already runs `make all test` there, gating the artifacts.
 
       - name: Check artifacts
         run: |
