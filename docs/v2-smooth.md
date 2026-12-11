@@ -182,7 +182,8 @@ Distinct values: `0, 10, 13, 16, 33, 51, 52, 79, 122, 138, 204, 255`.
 
 ## Implementation
 
-`smooth.rs`:
+The generator lives in the published `ldlt-fiveseven` 0.1.0 crate
+(`src/smooth.rs`); `v2/src/smooth.rs` is a re-export shim.
 
 | item | role |
 |---|---|
@@ -240,7 +241,7 @@ folds:
 - 180° (both)
 
 This holds for all 532 glyphs at 2x and 3x; the probes live in
-`smooth.rs::fold_tests`. 90° rotation also commutes when the glyph is rendered
+`ldlt-fiveseven`'s `smooth.rs::fold_tests`. 90° rotation also commutes when the glyph is rendered
 in a square 5×5 cell; in the 9-row line frame, adjacent-row ink makes the cell
 context asymmetric and the D4 mask is not 4-fold. A future square-cell renderer
 would move the D4 symbols onto this model.
@@ -251,8 +252,8 @@ would move the D4 symbols onto this model.
   concern, an evictable shared 8-bit cache for 5x–8x is the alternative; the
   fonts page draws many glyphs and would thrash a small slot set.
 - The old fixed-level path (`generate` / `generate_big`) is now only a
-  fallback for scales above 8 and for the legacy mask tests labelled in
-  `smooth.rs`.
+  fallback for scales above 8 and for the legacy mask tests labelled in the
+  crate's `smooth.rs`.
 - The ring is fixed at 1px for every scale. If a future ladder needs a wider
   outward reach, the ring and the layout metrics must move together.
 - The 2x/3x/4x caches are fully populated per glyph. A smaller evictable cache

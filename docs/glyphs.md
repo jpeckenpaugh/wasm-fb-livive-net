@@ -1,11 +1,13 @@
 # v2 Glyphs: FiveSeven text + Icons32
 
-All glyph data for the v2 appliance is authored as ASCII art in `v2/glyphs/` and compiled
-into static tables by `v2/build.rs` (`$OUT_DIR/glyph_tables.rs`, pulled in by `src/glyph.rs`).
+FiveSeven text glyph data comes from the published `ldlt-fiveseven` 0.1.0 crate.
+The appliance keeps only its Icons32 art in `v2/glyphs/icons32/`, compiled by
+`v2/build.rs` into `$OUT_DIR/glyph_tables.rs` and pulled in by `src/glyph.rs`.
 
 | Module | Role |
 |---|---|
-| `src/glyph.rs` | Generated tables, codepoint lookup (`resolve`), 2-bit icon rasterizer |
+| `ldlt-fiveseven` | FiveSeven tables, Unicode lookup, metrics, and smooth coverage masks |
+| `src/glyph.rs` | Appliance adapter: text/icon resolver, icon PUA aliases, 2-bit icon rasterizer |
 | `src/font.rs` | Text API: monospace (`draw_str`, `text_width`) and proportional (`draw_str_prop`, `text_width_prop`) |
 | `src/icon.rs` | Typed `Icon` enum, `draw_icon(fb, x, y, icon, size, color)` |
 | `tools/gen_icons.py` | Starting-point generator for the icon art (re-running overwrites hand edits) |
@@ -69,7 +71,9 @@ Nothing is baked into the wasm binary. The mode is selected from
 
 ## Compiled form
 
-`build.rs` packs each glyph into **5 bytes** (`FIVESEVEN_PACKED`):
+The FiveSeven table is checked into `ldlt-fiveseven` as `src/tables.rs`
+(`FIVESEVEN_GLYPH_COUNT`, `FIVESEVEN_RANGES`, `FIVESEVEN_PACKED`). Each glyph is
+**5 bytes**:
 
 ```text
 bits  0..34   7 rows x 5 bits (row 0 first, LSB = leftmost pixel)
@@ -78,9 +82,13 @@ bits 37..39   unused
 ```
 
 Left bearing and ink width are derived from the rows at lookup time
-(`glyph::derive_metrics`), so they are not stored. The table is
+(`ldlt_fiveseven::derive_metrics`), so they are not stored. The table is
 532 x 5 = 2,660 bytes versus 4,256 for the previous 7-byte rows plus metric
 byte. `FIVESEVEN_RANGES` remains the 67-run binary-search index.
+
+`v2/build.rs` now generates only the Icons32 table. The optional
+`folded-glyphs` feature still reads `v2/glyphs/fiveseven.fold` for its folded
+experiment; it is off by default.
 
 ## Smooth upscaling
 
@@ -90,13 +98,18 @@ remains only as a fallback above 8x described above.
 
 ## Codepoint resolution
 
-1. **FiveSeven** sheets (`glyphs/fiveseven/*.txt`), binary search over contiguous ranges.
+1. **FiveSeven** via `ldlt_fiveseven::lookup_fiveseven(cp)`, binary search over contiguous ranges.
 2. **Icons32** Private Use Area: `U+E000 + Icon as u16` (e.g. `"\u{E000} HOME"`).
 3. **Alias table** of real Unicode symbols (`⌂ ← → ↑ ✕ ✓ ☰ ⚙ ▶ 🎮 …`) → icons.
    Once FiveSeven gains its own glyph for a codepoint (e.g. arrows), that glyph wins.
 4. Missing-glyph box.
 
 ## FiveSeven source format
+
+The source sheets remain under `v2/glyphs/fiveseven/` as the upstream art; the
+generated tables are checked into the `ldlt-fiveseven` repository. The sheets
+also feed the optional fold blob, but `v2/build.rs` no longer compiles them into
+the text table.
 
 ```
 @U+0067 g dy=2
@@ -134,8 +147,8 @@ resampling. Inline in text, an icon is a square one text cell tall (`7 * scale`)
 
 ## Size & Coverage
 
-FiveSeven ships 6 sheets (`0020-007E_basic_latin.txt`, `00A0-00FF_latin1.txt`, `0100-017F_latin_ext_a.txt`,
-`0370-03FF_greek.txt`, `0400-04FF_cyrillic.txt`, `2000-26FF_symbols.txt`) totaling 532 text glyphs (~4.3 KB),
-plus 32 icons × 256 B = 8 KB.
+The generated `ldlt-fiveseven` table covers 6 source sheets (`0020-007E_basic_latin.txt`, `00A0-00FF_latin1.txt`, `0100-017F_latin_ext_a.txt`,
+`0370-03FF_greek.txt`, `0400-04FF_cyrillic.txt`, `2000-26FF_symbols.txt`) totaling 532 text glyphs (~4.3 KB).
+The appliance adds 32 local icons × 256 B = 8 KB.
 
 Preview: **System → Icons** (key `4`), **System → Fonts** (key `3`), and **System → Locale** (key `2`).

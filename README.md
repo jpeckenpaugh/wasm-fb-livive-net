@@ -36,9 +36,10 @@ multi-resolution snapshot matrix.
 - **Two guest generations.** A C11/Emscripten media-kiosk (`/v1/`, Clock, Calc,
   Calendar, Files, Preview) and a ~157 KiB `#![no_std]` Rust window manager
   (`/v2/`) with ten themes, smooth 2x–8x font upscaling, and system attestation.
-- **Games and AI in the guest.** Chess, checkers, 2P Minesweeper with mailbox
-  ABI, and Minimax agents — all deterministic state machines with reproducible
-  build provenance in `web/registry.json`.
+- **Games and AI in the guest.** Chess, checkers, and 2P Minesweeper with
+  mailbox ABI run on published `ldlt-chess`, `ldlt-checkers`, and `ldlt-mines`
+  crates; FiveSeven glyph data comes from `ldlt-fiveseven`. All deterministic
+  state machines with reproducible build provenance in `web/registry.json`.
 - **Pixel-level tests.** Native C test binaries (`make test`) gate the Wasm v1
   artifacts, with Rust tests covering the v2 appliance; CI builds and smoke-tests
   the served site before Pages deploys.
@@ -85,7 +86,7 @@ Default run, server, and appliance settings live in
 
 ```
 src/        v1 C11 guest (framebuffer, LCD, apps, fonts)
-v2/         v2 #![no_std] Rust appliance, glyphs, build script
+v2/         v2 #![no_std] Rust appliance, Icons32 art, build script, ldlt-* crate dependencies
 web/        browser hypervisor shell, registry, builds, themes
 docs/       architecture notes, plans, and demo assets
 assets/     baked-in gallery images for the v1 kiosk

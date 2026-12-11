@@ -12,11 +12,11 @@ Browser Host (web/v2/host.js)
         ├── 32px Title Bar + App Home menu/drawer (wm.rs)
         ├── Input/result contract (input.rs), responsive size classes (layout.rs)
         ├── Semantic palette and shared chrome widgets (theme.rs, ui.rs, fmt.rs)
-        ├── Zero-allocation 2D Software Rasterizer & Font Engine (fb.rs, font.rs)
+        ├── Zero-allocation 2D Software Rasterizer & Font Engine (fb.rs, font.rs, ldlt-fiveseven)
         └── Bundled Applications:
               ├── System (system.rs): FNV-1a build attestation, telemetry, test patterns
               ├── Calculator (calc.rs): Desk calculator with formatted numeric display
-              ├── Minesweeper (mines.rs, mine_sm.rs): 8x8 bitboard state machine
+              ├── Minesweeper (mines.rs, ldlt-mines): 8x8 bitboard state machine
               └── Files & Preview (files.rs, code.rs): Two-panel finder, code syntax highlighting,
                   enriched context sidecars, captured web:// snapshots, and TTS readback
 ```
@@ -49,7 +49,7 @@ Browser Host (web/v2/host.js)
 - `theme.rs`: runtime semantic palette with ten built-in themes; apps draw sentinel tokens resolved by the framebuffer.
 - `layout.rs`: shared `Rect`, `SizeClass` (`Compact` / `Medium` / `Full`), and metrics helpers.
 - `ui.rs`: panel, toolbar, button, dock-tile, separator, and key/value-row widgets.
-- `font.rs`: one font (`FiveSeven`, 5x7) with `Native` and `Smooth` render modes; scale is absolute (1x is the 5x7 base in both), and the smooth mask is generated lazily at the same physical size and cached in guest memory.
+- `font.rs`: drawing API and scale/layout metrics for one font (`FiveSeven`, 5x7) with `Native` and `Smooth` render modes. Glyph tables, Unicode lookup, and smooth coverage masks come from the published `ldlt-fiveseven` 0.1.0 crate; scale is absolute (1x is the 5x7 base in both), and the smooth mask is generated lazily at the same physical size and cached in guest memory.
 - `fmt.rs`: the single allocation-free numeric / date / size / title formatter.
 - `input.rs`: `Key`, `Mods`, and `InputResult` (`0` noop, `1` changed, `2` snapshot, `3` TTS, `4` handled); the host only prevents browser defaults for consumed keys.
 - `wm.rs` menu labels map to `Command` values, and `WmLayout` is shared by drawing and hit testing.
@@ -64,5 +64,5 @@ Browser Host (web/v2/host.js)
 |---|---|---|
 | **System** | `system.rs` | System overview, hardware/build attestation, performance telemetry, a Fonts page with a 1x-8x selectable specimen and style ladder, icon galleries, the Theme page, and test patterns. |
 | **Calculator** | `calc.rs` | Interactive desk calculator with integer/decimal entry, thousands grouping, and keyboard entry. |
-| **Minesweeper** | `mines.rs`, `mine_sm.rs` | High-performance 8×8 bitboard engine (`u64` bitmasks for mines, flags, reveals) with SplitMix64 PRNG, RL observation tensor exports (`[f32; 64]`), and Classic/Shielded strike rules. |
+| **Minesweeper** | `mines.rs` + `ldlt-mines` 0.1.0 | High-performance 8×8 bitboard engine (`u64` bitmasks for mines, flags, reveals) with SplitMix64 PRNG, RL observation tensor exports (`[f32; 64]`), and Classic/Shielded strike rules. |
 | **Files & Preview** | `files.rs`, `code.rs` | Two-panel explorer (left folder navigation, right live preview) supporting wallpapers, general code samples, nested GitHub repo mounts (`gh://<owner>/<repo>/`), captured web snapshots (`web://<site>/`, four configured sites), syntax highlighting, context metadata, TTS, and host-mediated **Open in Browser** live tabs for `web://` and `gh://`. |
