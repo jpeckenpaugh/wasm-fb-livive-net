@@ -1,10 +1,12 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
 
+pub use ldlt_checkers as checkers_sm;
+pub use ldlt_chess as chess_sm;
+pub use ldlt_mines as mine_sm;
+
 pub mod calc;
 pub mod checkers;
-pub mod checkers_sm;
 pub mod chess;
-pub mod chess_sm;
 pub mod code;
 pub mod fb;
 pub mod files;
@@ -16,7 +18,6 @@ pub mod glyph;
 pub mod icon;
 pub mod input;
 pub mod layout;
-pub mod mine_sm;
 pub mod mines;
 pub mod smooth;
 pub mod system;

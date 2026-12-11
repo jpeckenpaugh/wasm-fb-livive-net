@@ -63,15 +63,31 @@ const DEFAULT_MOUNTS = defaultMountsData;
 
 /* Fallback build registry if `registry.json` hasn't loaded yet */
 const DEFAULT_REGISTRY = {
-  defaultBuild: 'build-04',
+  defaultBuild: 'build-05',
   repository: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net',
   builds: [
+    {
+      id: 'build-05',
+      label: 'Build #5 · v0.3.4 (Crates.io Engine Swap)',
+      shortLabel: 'build-05 · v0.3.4',
+      version: 'v0.3.4',
+      wasmUrl: './build/appliance.wasm',
+      gitCommit: 'HEAD',
+      githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commits/main',
+      minesBuild: 'ldlt-mines 0.1.0',
+      checkersBuild: 'ldlt-checkers 0.1.0',
+      chessBuild: 'ldlt-chess 0.1.0',
+      supportsMultiplayer: true,
+      supportsCheckers: true,
+      supportsChess: true,
+      notes: 'Crates.io engine extraction build: the embedded chess, checkers, and mines state machines are replaced by published ldlt-chess, ldlt-checkers, and ldlt-mines crates. Behavior and UI are unchanged; provenance now includes Cargo.lock.',
+    },
     {
       id: 'build-04',
       label: 'Build #4 · v0.3.3 (Chess + Checkers + 2P/LAN Broker)',
       shortLabel: 'build-04 · v0.3.3',
       version: 'v0.3.3',
-      wasmUrl: './build/appliance.wasm',
+      wasmUrl: './builds/appliance-v0.3.3-2eacacc.wasm',
       gitCommit: 'HEAD',
       githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commits/main',
       minesBuild: 'Mines Build #2 (2P Turn-Based + Scoring)',
@@ -80,7 +96,7 @@ const DEFAULT_REGISTRY = {
       supportsMultiplayer: true,
       supportsCheckers: true,
       supportsChess: true,
-      notes: 'Current HEAD guest appliance with Classic Chess, English Draughts (Checkers), 2P Minesweeper, Minimax AI, Wasm MP mailbox ABI (Local & LAN Relay), and v0.3.3 SemVer alignment',
+      notes: 'Frozen v0.3.3 guest appliance with Classic Chess, English Draughts (Checkers), 2P Minesweeper, Minimax AI, Wasm MP mailbox ABI, and Local & LAN Relay',
     },
     {
       id: 'build-03',

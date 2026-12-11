@@ -6,8 +6,8 @@
 //! - `PassAndPlay` (`1`): Local 2-player human pass-and-play on the same guest.
 //! - `Broker2P` (`2`): Two-guest match brokered via host mailbox (`local_seat = 1` White or `2` Black).
 
-use crate::checkers_sm::Difficulty;
-use crate::chess_sm::{
+use ldlt_checkers::Difficulty;
+use ldlt_chess::{
     coord_to_square, is_black, is_piece, is_white, piece_color, piece_type, select_ai_move,
     square_file, square_rank, ChessMove, ChessState, GameStatus, MoveBuffer, COLOR_BLACK,
     COLOR_WHITE, PIECE_BISHOP, PIECE_KING, PIECE_KNIGHT, PIECE_PAWN, PIECE_QUEEN,

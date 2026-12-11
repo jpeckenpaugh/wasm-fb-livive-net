@@ -1,6 +1,6 @@
 [package]
 name = "appliance_v2"
-version = "0.3.3"
+version = "0.3.4"
 edition = "2021"
 description = "Minimalist Wasm Framebuffer Window Manager & About Attestation Appliance"
 license = "MIT"
@@ -18,3 +18,8 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[dependencies]
+ldlt-mines = "0.1.0"
+ldlt-chess = "0.1.0"
+ldlt-checkers = "0.1.0"

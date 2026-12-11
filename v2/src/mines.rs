@@ -13,7 +13,7 @@ use crate::font::{draw_str, draw_str_centered, draw_str_prop, line_height};
 use crate::icon::{draw_icon, Icon};
 use crate::input::{InputResult, Key};
 use crate::layout::{Metrics, Rect};
-use crate::mine_sm::{Action, ActionType, BoardState, Rules, StepResult};
+use ldlt_mines::{Action, ActionType, BoardState, Rules, StepResult};
 use crate::theme as t;
 use crate::ui;
 

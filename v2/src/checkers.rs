@@ -6,7 +6,7 @@
 //! - `PassAndPlay` (`1`): Local 2-player human pass-and-play on the same guest.
 //! - `Broker2P` (`2`): Two-guest match brokered via `window.__broker` (`local_seat = 1` Red or `2` Black).
 
-use crate::checkers_sm::{
+use ldlt_checkers::{
     coord_to_index, is_dark_square, is_king, is_player_piece, is_red,
     select_full_ai_turn, CheckersState, Difficulty, EMPTY, PLAYER_BLACK, PLAYER_RED,
 };
@@ -1120,7 +1120,7 @@ pub fn draw_dock_tile(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::checkers_sm::{BLACK_MAN, RED_MAN};
+    use ldlt_checkers::{BLACK_MAN, RED_MAN};
 
     #[test]
     fn vs_ai_human_move_triggers_ai_pending_and_step_ai_replies() {

@@ -117,7 +117,7 @@ export async function renderLaunchpad(container) {
       id: 'app-desktop-mobile',
       title: '📱 Mobile Viewport Guest (390×844)',
       desc: 'Mobile portrait resolution guest suitable for side-by-side split view comparison.',
-      pills: ['390×844', 'Portrait', 'v0.3.3'],
+      pills: ['390×844', 'Portrait', 'v0.3.4'],
       action: () => onLaunchAppliance('desktop', { width: 390, height: 844 }),
     },
   ];

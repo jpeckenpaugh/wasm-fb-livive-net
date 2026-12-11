@@ -39,6 +39,7 @@ fn main() {
     println!("cargo:rerun-if-changed=src/input.rs");
     println!("cargo:rerun-if-changed=src/ui.rs");
     println!("cargo:rerun-if-changed=src/fmt.rs");
+    println!("cargo:rerun-if-changed=Cargo.lock");
     println!("cargo:rerun-if-changed=glyphs");
     println!("cargo:rerun-if-changed=glyphs/fiveseven");
     println!("cargo:rerun-if-changed=glyphs/icons32");
@@ -53,6 +54,7 @@ fn main() {
     let mut combined = Vec::new();
     for path in &[
         "Cargo.toml",
+        "Cargo.lock",
         "src/lib.rs",
         "src/folded.rs",
         "src/fb.rs",
