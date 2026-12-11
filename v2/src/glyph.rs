@@ -1,56 +1,19 @@
-//! Unified glyph store (`glyph.rs`).
+//! Glyph adapter for the appliance.
 //!
-//! One codepoint space, two glyph formats:
-//! - **FiveSeven** text glyphs: 5x7 cells, 1 bit per pixel, with per-glyph metrics
-//!   (`dy` vertical bump for descenders, auto-trimmed left bearing / ink width for
-//!   proportional spacing).
-//! - **Icons32**: 32x32 cells, 2 bits per pixel. The four levels are coverage steps
-//!   of a single ink color (0 = transparent, 1 = 33%, 2 = 66%, 3 = 100%), so an icon
-//!   drawn black-on-white renders as white / light grey / dark grey / black.
-//!
-//! All tables are generated at build time by `build.rs` from the ASCII-art sources
-//! in `v2/glyphs/` (see `glyphs/fiveseven/*.txt` and `glyphs/icons32/*.txt`).
-//!
-//! Lookup order for a codepoint: FiveSeven sheets -> Icons32 Private Use Area
-//! (`U+E000..`) -> Unicode alias table (e.g. `U+2302 ⌂` -> Home) -> missing box.
+//! Text glyphs and smooth masks come from `ldlt-fiveseven`; the appliance keeps
+//! only its Icons32 private-use glyphs and framebuffer drawing glue.
 
 use crate::fb::Framebuffer;
-use core::sync::atomic::{AtomicU8, Ordering};
 
 include!(concat!(env!("OUT_DIR"), "/glyph_tables.rs"));
 
-/// Available bitmap fonts (typefaces / glyph sources). Add a variant here when
-/// another font ships, then register it with `font::FONT_REGISTRY`.
-///
-/// A font is the glyph data; how it is rasterized is `font::RenderMode`.
-#[repr(u8)]
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub enum Font {
-    #[default]
-    FiveSeven = 0,
-}
+pub use ldlt_fiveseven::{
+    derive_metrics, font, lookup_fiveseven, unpack_glyph, Font, TextGlyph,
+    FIVESEVEN_GLYPH_COUNT, MISSING_ROWS,
+};
 
-impl Font {
-    pub const ALL: [Font; 1] = [Font::FiveSeven];
-
-    pub const fn name(self) -> &'static str {
-        match self {
-            Font::FiveSeven => "FiveSeven",
-        }
-    }
-}
-
-static FONT: AtomicU8 = AtomicU8::new(Font::FiveSeven as u8);
-
-pub fn font() -> Font {
-    match FONT.load(Ordering::Relaxed) {
-        1 => Font::FiveSeven,
-        _ => Font::FiveSeven,
-    }
-}
-
-pub fn set_font(font: Font) -> bool {
-    FONT.store(font as u8, Ordering::Relaxed);
+/// The appliance has exactly one text font and no mutable font switch.
+pub fn set_font(_font: Font) -> bool {
     true
 }
 
@@ -58,24 +21,7 @@ pub fn set_font(font: Font) -> bool {
 pub const ICON_PUA_BASE: u32 = 0xE000;
 pub const ICON_SIZE: i32 = 32;
 
-/// Missing-glyph box (5x7).
-pub const MISSING_ROWS: [u8; 7] = [0x1F, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1F];
-
-/// A 5x7 source glyph plus its metrics. The smooth render mode derives its
-/// masks from these rows at render time.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct TextGlyph {
-    pub rows: [u8; 7],
-    /// Rows to shift the glyph down (descender bump), 0..=3.
-    pub dy: u8,
-    /// Leftmost inked column.
-    pub lsb: u8,
-    /// Inked column span (0 for blank glyphs such as SPACE).
-    pub ink_w: u8,
-    /// Index into the FiveSeven table, used as the smooth-cache key.
-    pub index: u16,
-}
-
+/// A resolved glyph: FiveSeven text, appliance icon, or missing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Glyph {
     Text(TextGlyph),
@@ -84,15 +30,11 @@ pub enum Glyph {
     Missing,
 }
 
-/// Resolve a Unicode scalar value using the active font.
+/// Resolve a Unicode scalar value using the FiveSeven table first, then icons.
 pub fn resolve(cp: u32) -> Glyph {
     resolve_for(font(), cp)
 }
 
-/// Resolve a Unicode scalar value for a specific font.
-///
-/// Today every font shares the FiveSeven sheets, so this dispatches to the same
-/// table. It stays as the extension point for a second font with its own data.
 pub fn resolve_for(_font: Font, cp: u32) -> Glyph {
     if let Some(t) = lookup_fiveseven(cp) {
         return Glyph::Text(t);
@@ -101,97 +43,6 @@ pub fn resolve_for(_font: Font, cp: u32) -> Glyph {
         return Glyph::Icon(i);
     }
     Glyph::Missing
-}
-
-/// Binary-search the contiguous codepoint runs; returns the glyph index.
-fn index_for(cp: u32) -> Option<usize> {
-    let (mut lo, mut hi) = (0usize, FIVESEVEN_RANGES.len());
-    while lo < hi {
-        let mid = (lo + hi) / 2;
-        let (first, last, base) = FIVESEVEN_RANGES[mid];
-        if cp < first {
-            hi = mid;
-        } else if cp > last {
-            lo = mid + 1;
-        } else {
-            return Some(base as usize + (cp - first) as usize);
-        }
-    }
-    None
-}
-
-#[cfg(not(feature = "folded-glyphs"))]
-pub fn lookup_fiveseven(cp: u32) -> Option<TextGlyph> {
-    let idx = index_for(cp)?;
-    let (rows, dy) = unpack_glyph(&FIVESEVEN_PACKED[idx]);
-    let (lsb, ink_w) = derive_metrics(&rows);
-    Some(TextGlyph {
-        rows,
-        dy,
-        lsb,
-        ink_w,
-        index: idx as u16,
-    })
-}
-
-#[cfg(feature = "folded-glyphs")]
-pub fn lookup_fiveseven(cp: u32) -> Option<TextGlyph> {
-    let idx = index_for(cp)?;
-    crate::folded::ensure_init();
-    let rows = crate::folded::rows(idx);
-    let dy = crate::folded::dy(idx);
-    let (lsb, ink_w) = derive_metrics(&rows);
-    Some(TextGlyph {
-        rows,
-        dy,
-        lsb,
-        ink_w,
-        index: idx as u16,
-    })
-}
-
-/// Packed-table decode, kept as the oracle for the folded decoder's tests.
-#[cfg(test)]
-pub fn packed_glyph(idx: usize) -> TextGlyph {
-    let (rows, dy) = unpack_glyph(&FIVESEVEN_PACKED[idx]);
-    let (lsb, ink_w) = derive_metrics(&rows);
-    TextGlyph {
-        rows,
-        dy,
-        lsb,
-        ink_w,
-        index: idx as u16,
-    }
-}
-
-/// Decode one packed glyph: 35 row bits (5 per row, LSB-first) plus 2 `dy` bits.
-pub fn unpack_glyph(p: &[u8; 5]) -> ([u8; 7], u8) {
-    let w = (p[0] as u64)
-        | ((p[1] as u64) << 8)
-        | ((p[2] as u64) << 16)
-        | ((p[3] as u64) << 24)
-        | ((p[4] as u64) << 32);
-    let mut rows = [0u8; 7];
-    for (r, row) in rows.iter_mut().enumerate() {
-        *row = ((w >> (5 * r)) & 0x1F) as u8;
-    }
-    (rows, ((w >> 35) & 0x3) as u8)
-}
-
-/// Left bearing and ink width derived from the row masks.
-pub fn derive_metrics(rows: &[u8; 7]) -> (u8, u8) {
-    let mask = rows.iter().fold(0u8, |a, &r| a | r);
-    if mask == 0 {
-        return (0, 0);
-    }
-    let left = (0..5)
-        .find(|&c| mask & (1 << (4 - c)) != 0)
-        .unwrap_or(0);
-    let right = (0..5)
-        .rev()
-        .find(|&c| mask & (1 << (4 - c)) != 0)
-        .unwrap_or(4);
-    (left as u8, (right - left + 1) as u8)
 }
 
 /// Real Unicode symbols that render with an Icons32 glyph when FiveSeven has no

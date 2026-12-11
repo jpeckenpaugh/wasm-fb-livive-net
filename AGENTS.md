@@ -38,7 +38,8 @@ Do not get lost in the recursion ("hypervisor", "VM", "AutoPilot", "Minimax"):
 - `build-01 · v0.2.0` (`7ac8a67`) — Frozen 1P baseline (`web/builds/appliance-v2-7ac8a67.wasm`)
 - `build-02 · v0.3.0+a` (`aea4b4b`) — 2P Mines + MP mailbox ABI (version-string backport: `appliance-v0.3.0a-aea4b4b.wasm`)
 - `build-03 · v0.3.2+a` (`1634f51`) — Chess + Checkers + Minimax + 2P Broker (version-string backport: `appliance-v0.3.2a-1634f51.wasm`)
-- `build-05 · v0.3.4` (`HEAD`) — Current guest (`web/build/appliance.wasm`, `v2/Cargo.toml` = `0.3.4`); embedded game engines replaced by published `ldlt-chess`, `ldlt-checkers`, and `ldlt-mines` crates
+- `build-06 · v0.3.4+a` (`HEAD`) — Current guest (`web/build/appliance.wasm`, `v2/Cargo.toml` = `0.3.4+a`); FiveSeven text glyphs, metrics, and smooth masks now use published `ldlt-fiveseven`
+- `build-05 · v0.3.4` — Frozen previous guest (`web/builds/appliance-v0.3.4-0ec9994.wasm`)
 - `build-04 · v0.3.3` — Frozen previous guest (`web/builds/appliance-v0.3.3-2eacacc.wasm`)
 
 *(Note: URL-safe filenames omit `+`, while `Cargo.toml` uses SemVer build metadata `+a` so `System → About` matches truthfully.)*

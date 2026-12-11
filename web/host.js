@@ -63,15 +63,32 @@ const DEFAULT_MOUNTS = defaultMountsData;
 
 /* Fallback build registry if `registry.json` hasn't loaded yet */
 const DEFAULT_REGISTRY = {
-  defaultBuild: 'build-05',
+  defaultBuild: 'build-06',
   repository: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net',
   builds: [
+    {
+      id: 'build-06',
+      label: 'Build #6 · v0.3.4+a (FiveSeven crates.io font)',
+      shortLabel: 'build-06 · v0.3.4+a',
+      version: 'v0.3.4+a',
+      wasmUrl: './build/appliance.wasm',
+      gitCommit: 'HEAD',
+      githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commits/main',
+      minesBuild: 'ldlt-mines 0.1.0',
+      checkersBuild: 'ldlt-checkers 0.1.0',
+      chessBuild: 'ldlt-chess 0.1.0',
+      fontBuild: 'ldlt-fiveseven 0.1.0',
+      supportsMultiplayer: true,
+      supportsCheckers: true,
+      supportsChess: true,
+      notes: 'FiveSeven font integration build: text glyph lookup, metrics, and smooth coverage masks now come from ldlt-fiveseven; icons and framebuffer/UI glue remain in the appliance.',
+    },
     {
       id: 'build-05',
       label: 'Build #5 · v0.3.4 (Crates.io Engine Swap)',
       shortLabel: 'build-05 · v0.3.4',
       version: 'v0.3.4',
-      wasmUrl: './build/appliance.wasm',
+      wasmUrl: './builds/appliance-v0.3.4-0ec9994.wasm',
       gitCommit: 'HEAD',
       githubUrl: 'https://github.com/jpeckenpaugh/wasm-fb-livive-net/commits/main',
       minesBuild: 'ldlt-mines 0.1.0',
